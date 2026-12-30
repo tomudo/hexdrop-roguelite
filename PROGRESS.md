@@ -128,3 +128,9 @@ All major implementation milestones, configuration updates, and ComfyUI/asset im
 - **Details:**
   - Added `showLanguageSelectOverlay` in `src/main.ts` so starting the game immediately displays a dedicated **Choose Language (`ENGLISH` / `ภาษาไทย`)** startup interface with an optional How-to-Play guide toggle (`hexdrop_seen_intro_v2`).
   - Paused real-time enemy attack timers and board aim/shoot inputs via `isStartupModalOpen()` until the player selects their language and starts the run.
+
+## [2026-12-30 09:10 +07:00] Public GitHub Pages Deployment & GoatCounter Analytics
+- **Status:** Completed & Deployed Live
+- **Details:**
+  - Published repository to `https://github.com/tomudo/hexdrop-roguelite` with automated GitHub Actions Pages CI/CD (`https://tomudo.github.io/hexdrop-roguelite/`).
+  - Integrated GoatCounter (`https://udosat.goatcounter.com/count` via `count.js`) in `index.html` and added `src/core/analytics.ts` + `GAME_CONFIG.analytics` for human-only gameplay funnel events (`start-en`/`start-th`, `wave-clear-w1..6`, `run-victory`, `run-defeat-w1..7`, `share-summary`, `play-again`) plus optional on-screen visitor counter badge.

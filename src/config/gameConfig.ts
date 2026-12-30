@@ -110,6 +110,18 @@ export const GAME_CONFIG = {
     semitoneStepPerHit: 1, // Pitch rises by 1 semitone on consecutive hits
     maxPitchSteps: 18,
   },
+
+  /**
+   * Privacy-friendly web analytics via GoatCounter (https://udosat.goatcounter.com/).
+   * Set `showPublicVisitorBadge: true` after enabling "Allow adding visitor counts on your website"
+   * in https://udosat.goatcounter.com/settings to display total visitors on the startup screen.
+   */
+  analytics: {
+    goatCounterSite: 'https://udosat.goatcounter.com',
+    goatCounterEndpoint: 'https://udosat.goatcounter.com/count',
+    trackGameplayEvents: true,
+    showPublicVisitorBadge: false,
+  },
 } as const;
 
 export const ORB_CATALOG: readonly OrbDefinition[] = [

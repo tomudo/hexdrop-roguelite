@@ -15,6 +15,7 @@ import {
   type OrbDefinition,
   type RelicDefinition,
 } from './config/gameConfig';
+import { fetchPublicVisitorCount, trackGameEvent } from './core/analytics';
 import { gameAssets } from './core/assets';
 import {
   GAME_UI_FONT,
@@ -1341,9 +1342,27 @@ async function bootstrap(): Promise<void> {
     clampTextWidth(promptTxt, panelW - 36);
     overlayLayer.addChild(logoTxt, promptTxt);
 
+    // Optional live visitor badge (shown when enabled in GoatCounter settings + gameConfig)
+    void fetchPublicVisitorCount().then((countStr) => {
+      if (!countStr || !isLangSelectOpen) return;
+      const visitorTxt = makeReadableText(
+        `👁️ ${countStr}`,
+        { fontSize: 12.5, fontWeight: '800', fill: 0xc4b5fd },
+        3.2
+      );
+      visitorTxt.anchor.set(1, 0);
+      visitorTxt.position.set(panelX + panelW - 18, panelY + 16);
+      overlayLayer.addChild(visitorTxt);
+    });
+
     const selectAndStart = (chosenLang: GameLanguage): void => {
       sfx.unlock();
       sfx.playUiClick();
+      trackGameEvent(
+        `start-${chosenLang}`,
+        `Start Game (${chosenLang.toUpperCase()})`,
+        autoPlayMode !== 'off'
+      );
       setLanguage(chosenLang);
       drawCauldronBackdrop();
       refreshHud();
@@ -1734,7 +1753,15 @@ async function bootstrap(): Promise<void> {
 
   const applyDraftPick = (idx: number): void => {
     sfx.playRelicTrigger();
+    const clearedWave = run.currentWave.waveNumber;
     const pickedChoice = run.draftOptions[idx];
+    const pickedId =
+      pickedChoice?.kind === 'relic' ? pickedChoice.relic.id : pickedChoice?.orb.id ?? 'unknown';
+    trackGameEvent(
+      `wave-clear-w${clearedWave}`,
+      `Cleared Wave ${clearedWave} (Picked ${pickedId})`,
+      autoPlayMode !== 'off'
+    );
     run.selectDraftChoice(idx);
     visualEnemyHpHold = null;
     visualPendingDmgHold = 0;
@@ -1978,9 +2005,21 @@ async function bootstrap(): Promise<void> {
   };
 
   // --- End-of-Run Summary & 1-Click Share Modal ---
+  let trackedEndRunId = '';
   const showEndRunOverlay = (): void => {
     clearOverlay();
     const isWin = run.phase === 'VICTORY';
+    const runOutcomeKey = `${run.rng.seedLabel}-${run.totalDrops}-${run.phase}`;
+    if (trackedEndRunId !== runOutcomeKey) {
+      trackedEndRunId = runOutcomeKey;
+      trackGameEvent(
+        isWin ? 'run-victory' : `run-defeat-w${run.currentWave.waveNumber}`,
+        isWin
+          ? 'Victory: Defeated Arch-Witch Malvora'
+          : `Defeat on Wave ${run.currentWave.waveNumber}`,
+        autoPlayMode !== 'off'
+      );
+    }
     const shade = new Graphics().rect(0, 0, W, H).fill({ color: 0x070311, alpha: 0.9 });
     shade.eventMode = 'static';
     overlayLayer.addChild(shade);
@@ -2044,6 +2083,7 @@ async function bootstrap(): Promise<void> {
     shareBtn.on('pointerdown', (e) => {
       e.stopPropagation();
       sfx.playUiClick();
+      trackGameEvent('share-summary', 'Clicked Copy/Share Summary', autoPlayMode !== 'off');
       navigator.clipboard?.writeText(run.buildShareText()).then(() => {
         shareTxt.text = uiText.copiedSuccess();
         clampTextWidth(shareTxt, 356);
@@ -2074,6 +2114,7 @@ async function bootstrap(): Promise<void> {
     retryBtn.on('pointerdown', (e) => {
       e.stopPropagation();
       sfx.playUiClick();
+      trackGameEvent('play-again', 'Clicked Play Again', autoPlayMode !== 'off');
       startFreshRandomRun();
     });
 
