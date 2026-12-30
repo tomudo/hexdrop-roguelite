@@ -1,0 +1,100 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop 9:16 Cauldron Backdrop — Qwen Image Turbo 2.1 (576x1024 -> 540x960 WebP)",
+    "generator": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "reference_filenames": [
+      "style_ref_alchemy_v1.png"
+    ],
+    "negative_prompt": "photorealistic, 3d render, characters, people, text, UI elements, watermark, bright white center glare",
+    "batch_catalog": [
+      {
+        "asset_id": "cauldron_bg",
+        "seed": 74099001,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, illustrate a vertical 9:16 cozy gothic alchemist tower interior background. Ornate stone arches, shelves of glowing potion bottles and brass astrolabes along the outer borders, warm flickering candlelight at the edges, and a deep recessed shadowy violet cauldron chamber in the center for clean game-board readability."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "DualCLIPLoaderGGUF",
+    "inputs": {
+      "clip_name1": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "clip_name2": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": ["1", 0],
+      "device": "auto",
+      "dtype": "int8"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style_ref_alchemy_v1.png"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": ["2", 0],
+      "vae": ["3", 0],
+      "images.image_1": ["5", 0],
+      "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, illustrate a vertical 9:16 cozy gothic alchemist tower interior background. Ornate stone arches, shelves of glowing potion bottles and brass astrolabes along the outer borders, warm flickering candlelight at the edges, and a deep recessed shadowy violet cauldron chamber in the center for clean game-board readability.",
+      "negative_prompt": "photorealistic, 3d render, characters, people, text, UI elements, watermark, bright white center glare",
+      "resolution": 512
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 896,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 74099001,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["6", 1],
+      "latent_image": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "hexdrop/cauldron_bg",
+      "images": ["9", 0]
+    }
+  }
+}

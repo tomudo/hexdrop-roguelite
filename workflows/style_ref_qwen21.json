@@ -1,0 +1,91 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop Master Style Reference — Qwen Image Turbo 2.1 (1024x1024)",
+    "generator": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "reference_filenames": [],
+    "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, watermark, signature, thin messy sketch lines, washed out colors",
+    "batch_catalog": [
+      {
+        "asset_id": "style_ref_alchemy_v1",
+        "seed": 40000001,
+        "prompt": "A clean 2D indie game concept art style sheet displaying four iconic dark-fantasy alchemy objects arranged neatly with wide spacing on a pure solid flat white background (#FFFFFF): an arcane glowing cyan crystal orb, a bubbling purple iron cauldron with golden rune rim, a ruby potion goblet, and an emerald scarab talisman. Crisp bold black dip-pen ink outlines, chunky stylized cel-shaded gouache painting, vibrant jewel-tone rim lighting, rich purple and warm gold alchemy palette, zero text, zero labels, zero cast ground shadows."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "DualCLIPLoaderGGUF",
+    "inputs": {
+      "clip_name1": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "clip_name2": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": ["1", 0],
+      "device": "auto",
+      "dtype": "int8"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": ["2", 0],
+      "vae": ["3", 0],
+      "prompt": "A clean 2D indie game concept art style sheet displaying four iconic dark-fantasy alchemy objects arranged neatly with wide spacing on a pure solid flat white background (#FFFFFF): an arcane glowing cyan crystal orb, a bubbling purple iron cauldron with golden rune rim, a ruby potion goblet, and an emerald scarab talisman. Crisp bold black dip-pen ink outlines, chunky stylized cel-shaded gouache painting, vibrant jewel-tone rim lighting, rich purple and warm gold alchemy palette, zero text, zero labels, zero cast ground shadows.",
+      "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, watermark, signature, thin messy sketch lines, washed out colors",
+      "resolution": 1024
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 40000001,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["6", 1],
+      "latent_image": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "hexdrop/style_ref_alchemy_v1",
+      "images": ["9", 0]
+    }
+  }
+}

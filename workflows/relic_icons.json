@@ -1,0 +1,145 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop Relic Icons — Qwen Image Turbo 2.1 (768x768 -> 256x256 RGBA WebP)",
+    "generator": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "reference_filenames": [
+      "style_ref_alchemy_v1.png"
+    ],
+    "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, labels, watermark, cropped edges, multiple objects, drop shadow on floor",
+    "batch_catalog": [
+      {
+        "asset_id": "brass_knuckle_pin",
+        "seed": 52014001,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of an ornate brass alchemist thimble engraved with glowing amber runes, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "lucky_clover_lens",
+        "seed": 52014002,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a gold-rimmed monocle with a faceted emerald four-leaf clover crystal lens, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "ruby_chalice",
+        "seed": 52014003,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a gothic golden chalice brimming with glowing crimson elixir, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "copper_pendulum",
+        "seed": 52014004,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a mystic copper plumb-bob pendulum with a glowing cyan crystal core on a short brass chain, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "obsidian_fang",
+        "seed": 52014005,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a curved obsidian dragon fang bound in silver cap and glowing violet runes, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "mercury_hourglass",
+        "seed": 52014006,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a wrought-silver hourglass filled with shimmering sky-blue liquid mercury, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "emerald_beetle",
+        "seed": 52014007,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a jeweled emerald scarab beetle amulet with gold alchemy wings, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "witch_bellows",
+        "seed": 52014008,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of carved dark-wood and brass furnace bellows puffing glowing orange embers, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "astral_astrolabe",
+        "seed": 52014009,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of an interlocking brass celestial astrolabe with a glowing magenta star core, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "sunburst_crown",
+        "seed": 52014010,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of a radiant golden sunburst crown set with blazing amber gems, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "DualCLIPLoaderGGUF",
+    "inputs": {
+      "clip_name1": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "clip_name2": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": ["1", 0],
+      "device": "auto",
+      "dtype": "int8"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style_ref_alchemy_v1.png"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": ["2", 0],
+      "vae": ["3", 0],
+      "images.image_1": ["5", 0],
+      "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered 2D game relic icon of an ornate brass alchemist thimble engraved with glowing amber runes, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow.",
+      "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, labels, watermark, cropped edges, multiple objects, drop shadow on floor",
+      "resolution": 512
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 52014001,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["6", 1],
+      "latent_image": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "hexdrop/relic_brass_knuckle_pin",
+      "images": ["9", 0]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop Wave Monsters & Boss Portraits — Qwen Image Turbo 2.1 (768x768 -> 512x512 WebP)",
+    "generator": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "reference_filenames": [
+      "style_ref_alchemy_v1.png"
+    ],
+    "negative_prompt": "photorealistic, 3d render, blurry, text, watermark, UI bars, cropped head, multiple characters",
+    "batch_catalog": [
+      {
+        "asset_id": "bog_slime",
+        "seed": 63088001,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Cursed Bog Slime, a mischievous glowing toxic-green cauldron ooze monster with golden eyes bubbling out of a cracked iron pot, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "wax_imp",
+        "seed": 63088002,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Candlewick Imp, a grinning little horned alchemy imp made of dripping molten candle wax with a bright orange flame burning atop its head, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "bone_alchemist",
+        "seed": 63088003,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Marrow Alchemist, a hooded skeletal apothecary wearing brass spectacles and holding a glowing violet potion flask, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "gargoyle_warden",
+        "seed": 63088004,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Belfry Gargoyle, a chunky carved slate-stone tower gargoyle with glowing cyan rune cracks and brass collar, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "hex_mirror",
+        "seed": 63088005,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Phantasm Mirror, a haunted ornate gilded alchemy mirror swirling with a ghostly magenta spectral face inside the glass, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "iron_homunculus",
+        "seed": 63088006,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Furnace Homunculus, a riveted cast-iron cauldron golem with a blazing crimson furnace grate chest and glowing ember eyes, dark purple dungeon vignette background, bold black ink lineart."
+      },
+      {
+        "asset_id": "arch_witch_malvora",
+        "seed": 63088007,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Arch-Witch Malvora the Cauldron Queen, a charismatic fantasy arch-sorceress wearing a grand violet horned witch hat, golden arcane crown, and high-collared cloak, surrounded by swirling purple cauldron mist and warm gold rim light, bold black ink lineart."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "DualCLIPLoaderGGUF",
+    "inputs": {
+      "clip_name1": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "clip_name2": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": ["1", 0],
+      "device": "auto",
+      "dtype": "int8"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style_ref_alchemy_v1.png"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": ["2", 0],
+      "vae": ["3", 0],
+      "images.image_1": ["5", 0],
+      "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a square bust portrait of Arch-Witch Malvora the Cauldron Queen, a charismatic fantasy arch-sorceress wearing a grand violet horned witch hat, golden arcane crown, and high-collared cloak, surrounded by swirling purple cauldron mist and warm gold rim light, bold black ink lineart.",
+      "negative_prompt": "photorealistic, 3d render, blurry, text, watermark, UI bars, cropped head, multiple characters",
+      "resolution": 512
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 63088007,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["6", 1],
+      "latent_image": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "hexdrop/boss_arch_witch_malvora",
+      "images": ["9", 0]
+    }
+  }
+}

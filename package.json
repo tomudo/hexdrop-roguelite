@@ -1,0 +1,22 @@
+{
+  "name": "hexdrop-roguelite",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "pack-assets": "node scripts/pack-assets.mjs",
+    "gen-assets": "node scripts/run-gen-assets.mjs",
+    "test-balance": "node scripts/test-balance.mjs",
+    "deploy": "npm run build && npx --yes gh-pages -d dist"
+  },
+  "dependencies": {
+    "pixi.js": "^8.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

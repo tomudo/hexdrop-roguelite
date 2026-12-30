@@ -1,0 +1,159 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop Boss Idle Animation — MiniMax H3 First/Last Frame Loop (512x512 @ 24fps)",
+    "generator": "minimaxH3\\minimax_h3_fl2va_pruned-Q4_K.gguf",
+    "reference_filenames": [
+      "arch_witch_malvora.png"
+    ],
+    "negative_prompt": "camera cut, scene change, distortion, blurry, realistic photo",
+    "batch_catalog": [
+      {
+        "asset_id": "arch_witch_malvora_anim",
+        "seed": 88077001,
+        "prompt": "Seamless 2D dark-fantasy game portrait idle loop of Arch-Witch Malvora the Cauldron Queen. Her golden arcane crown and violet runes pulse softly with mystical magenta light, wisps of purple alchemy vapor rise gently around her cloak, and her eyes gleam with a confident subtle smile while keeping the bold black ink lineart and cel-shaded gouache portrait steady."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UnetLoaderGGUFDynamicVRAM",
+    "inputs": {
+      "unet_name": "minimaxH3\\minimax_h3_fl2va_pruned-Q4_K.gguf"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": ["1", 0],
+      "lora_name": "minimaxH3\\minimax_h3_fl2v_lightx2v_turbo_4step_v1.0_768p_resized_avg_rank_31_bf16.safetensors",
+      "strength_model": 0.85
+    }
+  },
+  "16": {
+    "class_type": "MiniMaxLowVRAMAttention",
+    "inputs": {
+      "model": ["2", 0],
+      "head_chunks": 4
+    }
+  },
+  "18": {
+    "class_type": "MiniMaxChunkFeedForward",
+    "inputs": {
+      "model": ["16", 0],
+      "chunks": 2,
+      "seq_threshold": 512
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoaderGGUFDynamicVRAM",
+    "inputs": {
+      "clip_name": "Qwen3-VL-32B-Instruct-MiniMax-H3-L0-49-Q4_K_M.gguf",
+      "type": "minimax"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "arch_witch_malvora.png"
+    }
+  },
+  "6": {
+    "class_type": "MiniMaxH3ImageToVideo",
+    "inputs": {
+      "clip": ["3", 0],
+      "vae": ["4", 0],
+      "first_frame": ["5", 0],
+      "last_frame": ["5", 0],
+      "prompt": "Seamless 2D dark-fantasy game portrait idle loop of Arch-Witch Malvora the Cauldron Queen. Her golden arcane crown and violet runes pulse softly with mystical magenta light, wisps of purple alchemy vapor rise gently around her cloak, and her eyes gleam with a confident subtle smile while keeping the bold black ink lineart and cel-shaded gouache portrait steady.",
+      "width": 384,
+      "height": 384,
+      "length": 22
+    }
+  },
+  "7": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "model": ["18", 0],
+      "shift_video": 12.0,
+      "shift_audio": 3.0
+    }
+  },
+  "8": {
+    "class_type": "BetaSamplingScheduler",
+    "inputs": {
+      "model": ["7", 0],
+      "steps": 4,
+      "alpha": 0.79,
+      "beta": 0.5
+    }
+  },
+  "17": {
+    "class_type": "H3FreeTextEncoder",
+    "inputs": {
+      "conditioning": ["6", 0],
+      "clip": ["3", 0]
+    }
+  },
+  "9": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": ["7", 0],
+      "conditioning": ["17", 0]
+    }
+  },
+  "10": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 88077001
+    }
+  },
+  "12": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["11", 0],
+      "guider": ["9", 0],
+      "sampler": ["10", 0],
+      "sigmas": ["8", 0],
+      "latent_image": ["6", 1]
+    }
+  },
+  "13": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["12", 0],
+      "vae": ["4", 0]
+    }
+  },
+  "14": {
+    "class_type": "SaveWEBM",
+    "inputs": {
+      "images": ["13", 0],
+      "filename_prefix": "hexdrop/arch_witch_malvora_anim",
+      "codec": "vp9",
+      "fps": 24.0,
+      "crf": 28.0
+    }
+  },
+  "15": {
+    "class_type": "SaveAnimatedWEBP",
+    "inputs": {
+      "images": ["13", 0],
+      "filename_prefix": "hexdrop/arch_witch_malvora_loop",
+      "fps": 24.0,
+      "lossless": false,
+      "quality": 82,
+      "method": "default"
+    }
+  }
+}

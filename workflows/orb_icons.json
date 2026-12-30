@@ -1,0 +1,135 @@
+{
+  "_meta_reproducibility": {
+    "pipeline": "HexDrop Orb Icons — Qwen Image Turbo 2.1 (768x768 -> 256x256 RGBA WebP)",
+    "generator": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "reference_filenames": [
+      "style_ref_alchemy_v1.png"
+    ],
+    "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, labels, watermark, cropped edges, multiple objects, drop shadow on floor",
+    "batch_catalog": [
+      {
+        "asset_id": "arcane_spark",
+        "seed": 41029001,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a glowing cyan arcane crystal sphere with brass rune rings, thick closed black ink outline, chunky painterly highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "ember_bomb",
+        "seed": 41029002,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a round dark-iron cauldron bomb with glowing molten orange rune cracks and a short sparking fuse, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "blood_leech",
+        "seed": 41029003,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a spherical crimson ruby glass potion orb framed by ornate dark-gold bat-wing filigree, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "echo_slime",
+        "seed": 41029004,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a bouncy neon-emerald alchemical slime sphere with suspended glowing bubbles and a bright core, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "mirror_twin",
+        "seed": 41029005,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a dual swirling violet-and-silver twin mirror pearl sphere divided by an ornate S-curve clasp, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "storm_coil",
+        "seed": 41029006,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a copper-and-glass Tesla alchemy sphere crackling with bright golden lightning arcs inside, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "fortune_coin",
+        "seed": 41029007,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a chunky ancient stamped gold alchemy coin embossed with a mystic cauldron sigil, thick closed black ink outline, bright gold rim highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      },
+      {
+        "asset_id": "void_nova",
+        "seed": 41029008,
+        "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a deep violet black-hole singularity sphere surrounded by a blazing golden-magenta accretion halo, thick closed black ink outline, chunky highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow."
+      }
+    ]
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen2.1\\qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "DualCLIPLoaderGGUF",
+    "inputs": {
+      "clip_name1": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+      "clip_name2": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": ["1", 0],
+      "device": "auto",
+      "dtype": "int8"
+    }
+  },
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "style_ref_alchemy_v1.png"
+    }
+  },
+  "6": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": ["2", 0],
+      "vae": ["3", 0],
+      "images.image_1": ["5", 0],
+      "prompt": "Using the 2D dark-alchemy ink and cel-shaded gouache style of <image1>, draw a single centered circular 2D game orb icon of a glowing cyan arcane crystal sphere with brass rune rings, thick closed black ink outline, chunky painterly highlights, isolated on a pure uniform flat white background (#FFFFFF) with wide clean margin and zero ground shadow.",
+      "negative_prompt": "photorealistic, 3d render, blurry, noisy background, text, labels, watermark, cropped edges, multiple objects, drop shadow on floor",
+      "resolution": 512
+    }
+  },
+  "7": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    }
+  },
+  "8": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 41029001,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "er_sde",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["4", 0],
+      "positive": ["6", 0],
+      "negative": ["6", 1],
+      "latent_image": ["7", 0]
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["3", 0]
+    }
+  },
+  "10": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "hexdrop/orb_arcane_spark",
+      "images": ["9", 0]
+    }
+  }
+}
