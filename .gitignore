@@ -1,0 +1,11 @@
+node_modules/
+dist/
+raw_comfy_exports/
+logs/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db

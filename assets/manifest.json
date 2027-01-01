@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-28T12:14:05.835Z",
+  "verifiedWorkflowCount": 6,
+  "verifiedAssetSpecs": 28,
+  "totalBundleKB": 906,
+  "sprites": {
+    "arcane_spark": "./assets/arcane_spark.webp",
+    "arch_witch_malvora": "./assets/arch_witch_malvora.webp",
+    "astral_astrolabe": "./assets/astral_astrolabe.webp",
+    "blood_leech": "./assets/blood_leech.webp",
+    "bog_slime": "./assets/bog_slime.webp",
+    "bone_alchemist": "./assets/bone_alchemist.webp",
+    "brass_knuckle_pin": "./assets/brass_knuckle_pin.webp",
+    "cauldron_bg": "./assets/cauldron_bg.webp",
+    "copper_pendulum": "./assets/copper_pendulum.webp",
+    "echo_slime": "./assets/echo_slime.webp",
+    "ember_bomb": "./assets/ember_bomb.webp",
+    "emerald_beetle": "./assets/emerald_beetle.webp",
+    "fortune_coin": "./assets/fortune_coin.webp",
+    "gargoyle_warden": "./assets/gargoyle_warden.webp",
+    "hex_mirror": "./assets/hex_mirror.webp",
+    "iron_homunculus": "./assets/iron_homunculus.webp",
+    "lucky_clover_lens": "./assets/lucky_clover_lens.webp",
+    "mercury_hourglass": "./assets/mercury_hourglass.webp",
+    "mirror_twin": "./assets/mirror_twin.webp",
+    "obsidian_fang": "./assets/obsidian_fang.webp",
+    "ruby_chalice": "./assets/ruby_chalice.webp",
+    "storm_coil": "./assets/storm_coil.webp",
+    "sunburst_crown": "./assets/sunburst_crown.webp",
+    "void_nova": "./assets/void_nova.webp",
+    "wax_imp": "./assets/wax_imp.webp",
+    "witch_bellows": "./assets/witch_bellows.webp"
+  },
+  "animations": {
+    "arch_witch_malvora_anim": "./assets/arch_witch_malvora_anim.webm",
+    "arch_witch_malvora": {
+      "sheetUrl": "./assets/arch_witch_malvora_sheet.webp",
+      "cols": 4,
+      "rows": 4,
+      "frameCount": 16,
+      "fps": 12,
+      "videoUrl": "./assets/arch_witch_malvora_anim.webm"
+    }
+  }
+}
