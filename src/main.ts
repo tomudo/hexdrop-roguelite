@@ -17,6 +17,7 @@ import {
 } from './config/gameConfig';
 import { fetchPublicVisitorCount, trackGameEvent } from './core/analytics';
 import { gameAssets } from './core/assets';
+import { loadingScreen } from './core/loadingScreen';
 import {
   GAME_UI_FONT,
   describeDraftImpact,
@@ -117,6 +118,8 @@ type BannerState =
 
 async function bootstrap(): Promise<void> {
   setLanguage(getLanguage());
+  loadingScreen.attach();
+  loadingScreen.updateStage('engine', 0.2);
   logProgress('MILESTONE', 'Bootstrapping HexDrop PixiJS v8 application');
 
   const app = new Application();
@@ -135,7 +138,13 @@ async function bootstrap(): Promise<void> {
     mount.appendChild(app.canvas);
   }
 
-  await gameAssets.importAllAssets();
+  loadingScreen.updateStage('manifest', 0.25);
+  await gameAssets.importAllAssets(({ loaded, total }) => {
+    const ratio = total > 0 ? loaded / total : 1;
+    loadingScreen.updateStage('assets', 0.25 + ratio * 0.67, `${loaded}/${total}`);
+  });
+
+  loadingScreen.updateStage('world', 0.96);
   const texPack = createProceduralTexturePack();
 
   const viewportRoot = new Container();
@@ -3097,8 +3106,11 @@ async function bootstrap(): Promise<void> {
       orbRigPool[i].root.visible = false;
     }
   });
+
+  loadingScreen.dismiss();
 }
 
 bootstrap().catch((err) => {
   console.error('Failed to start HexDrop:', err);
+  loadingScreen.showError();
 });

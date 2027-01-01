@@ -2,7 +2,8 @@
  * COMFYUI ASSET IMPORTER & FALLBACK ICON RENDERER
  * -----------------------------------------------
  * Loads packed Qwen Image Turbo 2.1 WebP sprites and MiniMax H3 animation sheets
- * listed in `public/assets/manifest.json`.
+ * listed in `public/assets/manifest.json` with bounded concurrency and live
+ * progress callbacks so slow networks load fast and update the loading bar.
  * Logs every import step via `logProgress('ASSET_IMPORT', ...)`.
  */
 
@@ -29,11 +30,21 @@ export interface AssetManifest {
   animations?: Record<string, string | SpriteSheetAnimationSpec>;
 }
 
+export interface AssetLoadProgress {
+  loaded: number;
+  total: number;
+  assetId: string;
+}
+
+export type AssetProgressCallback = (progress: AssetLoadProgress) => void;
+
+const ASSET_LOAD_CONCURRENCY = 6;
+
 class GameAssetRegistry {
   private readonly textures = new Map<string, Texture>();
   private readonly animations = new Map<string, LoadedAnimation>();
 
-  public async importAllAssets(): Promise<void> {
+  public async importAllAssets(onProgress?: AssetProgressCallback): Promise<void> {
     logProgress('ASSET_IMPORT', 'Starting runtime asset manifest check', {
       manifestUrl: './assets/manifest.json',
     });
@@ -50,6 +61,9 @@ class GameAssetRegistry {
       const manifest = (await response.json()) as AssetManifest;
       const spriteEntries = Object.entries(manifest.sprites ?? {});
       const animEntries = Object.entries(manifest.animations ?? {});
+      const sheetAnimEntries = animEntries.filter(
+        (entry): entry is [string, SpriteSheetAnimationSpec] => typeof entry[1] !== 'string'
+      );
 
       logProgress(
         'ASSET_IMPORT',
@@ -61,55 +75,81 @@ class GameAssetRegistry {
         }
       );
 
+      const totalTasks = spriteEntries.length + sheetAnimEntries.length;
+      let completedTasks = 0;
       let loadedSprites = 0;
+      let loadedAnims = 0;
+
+      const tasks: Array<() => Promise<void>> = [];
+
       for (const [assetId, relativePath] of spriteEntries) {
-        try {
-          const tex = await Assets.load<Texture>(relativePath);
-          this.textures.set(assetId, tex);
-          loadedSprites++;
-          logProgress('ASSET_IMPORT', `Imported sprite '${assetId}'`, { path: relativePath });
-        } catch (err) {
-          logProgress('ASSET_IMPORT', `Failed importing '${assetId}', falling back to vector icon`, {
-            path: relativePath,
-            error: String(err),
-          });
-        }
+        tasks.push(async () => {
+          try {
+            const tex = await Assets.load<Texture>(relativePath);
+            this.textures.set(assetId, tex);
+            loadedSprites++;
+            logProgress('ASSET_IMPORT', `Imported sprite '${assetId}'`, { path: relativePath });
+          } catch (err) {
+            logProgress('ASSET_IMPORT', `Failed importing '${assetId}', falling back to vector icon`, {
+              path: relativePath,
+              error: String(err),
+            });
+          } finally {
+            completedTasks++;
+            onProgress?.({ loaded: completedTasks, total: totalTasks, assetId });
+          }
+        });
       }
 
-      let loadedAnims = 0;
-      for (const [animId, spec] of animEntries) {
-        if (typeof spec === 'string') continue; // Raw .webm companion URL
-        try {
-          const sheetTex = await Assets.load<Texture>(spec.sheetUrl);
-          const cellW = Math.floor(sheetTex.width / spec.cols);
-          const cellH = Math.floor(sheetTex.height / spec.rows);
-          const frames: Texture[] = [];
+      for (const [animId, spec] of sheetAnimEntries) {
+        tasks.push(async () => {
+          try {
+            const sheetTex = await Assets.load<Texture>(spec.sheetUrl);
+            const cellW = Math.floor(sheetTex.width / spec.cols);
+            const cellH = Math.floor(sheetTex.height / spec.rows);
+            const frames: Texture[] = [];
 
-          for (let i = 0; i < spec.frameCount; i++) {
-            const gx = (i % spec.cols) * cellW;
-            const gy = Math.floor(i / spec.cols) * cellH;
-            frames.push(
-              new Texture({
-                source: sheetTex.source,
-                frame: new Rectangle(gx, gy, cellW, cellH),
-              })
-            );
-          }
+            for (let i = 0; i < spec.frameCount; i++) {
+              const gx = (i % spec.cols) * cellW;
+              const gy = Math.floor(i / spec.cols) * cellH;
+              frames.push(
+                new Texture({
+                  source: sheetTex.source,
+                  frame: new Rectangle(gx, gy, cellW, cellH),
+                })
+              );
+            }
 
-          if (frames.length > 0) {
-            this.animations.set(animId, { frames, fps: spec.fps });
-            loadedAnims++;
-            logProgress('ASSET_IMPORT', `Imported MiniMax H3 animation '${animId}' (${frames.length} frames)`, {
+            if (frames.length > 0) {
+              this.animations.set(animId, { frames, fps: spec.fps });
+              loadedAnims++;
+              logProgress('ASSET_IMPORT', `Imported MiniMax H3 animation '${animId}' (${frames.length} frames)`, {
+                sheetUrl: spec.sheetUrl,
+                fps: spec.fps,
+              });
+            }
+          } catch (err) {
+            logProgress('ASSET_IMPORT', `Failed importing animation '${animId}'`, {
               sheetUrl: spec.sheetUrl,
-              fps: spec.fps,
+              error: String(err),
             });
+          } finally {
+            completedTasks++;
+            onProgress?.({ loaded: completedTasks, total: totalTasks, assetId: animId });
           }
-        } catch (err) {
-          logProgress('ASSET_IMPORT', `Failed importing animation '${animId}'`, {
-            sheetUrl: spec.sheetUrl,
-            error: String(err),
-          });
-        }
+        });
+      }
+
+      if (tasks.length > 0) {
+        let nextIndex = 0;
+        const workerCount = Math.min(ASSET_LOAD_CONCURRENCY, tasks.length);
+        const workers = Array.from({ length: workerCount }, async () => {
+          while (nextIndex < tasks.length) {
+            const current = nextIndex++;
+            await tasks[current]();
+          }
+        });
+        await Promise.all(workers);
       }
 
       logProgress('ASSET_IMPORT', 'Completed runtime ComfyUI + MiniMax H3 asset import pass', {

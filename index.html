@@ -11,9 +11,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@700;800;900&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@700;800;900&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@700;800;900&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <style>
       * {
         box-sizing: border-box;
@@ -28,7 +41,7 @@
         height: 100%;
         overflow: hidden;
         background: radial-gradient(circle at center, #1b132e 0%, #090612 100%);
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Sarabun', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
         color: #f6f0ff;
         touch-action: none;
       }
@@ -43,10 +56,334 @@
         display: block;
         touch-action: none;
       }
+
+      /* Zero-latency inline loading overlay */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 50% 38%, rgba(124, 58, 237, 0.22) 0%, transparent 56%),
+          radial-gradient(circle at center, #1b132e 0%, #090612 100%);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      #loading-screen.is-hidden {
+        opacity: 0;
+        transform: scale(1.02);
+        pointer-events: none;
+      }
+      .loading-card {
+        width: min(360px, 100%);
+        padding: 28px 24px 24px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(34, 22, 64, 0.92) 0%, rgba(16, 10, 32, 0.95) 100%);
+        border: 2px solid rgba(183, 148, 244, 0.38);
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.65),
+          0 0 36px rgba(124, 58, 237, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .cauldron-emblem {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rune-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px dashed rgba(196, 181, 253, 0.42);
+        animation: hexSpin 9s linear infinite;
+      }
+      .cauldron-glow {
+        position: absolute;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(125, 255, 190, 0.38) 0%, rgba(124, 58, 237, 0) 72%);
+        animation: hexPulse 2s ease-in-out infinite;
+      }
+      .cauldron-svg {
+        width: 72px;
+        height: 72px;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+      }
+      .bubble-1 {
+        animation: hexBubble 1.9s ease-in-out infinite;
+      }
+      .bubble-2 {
+        animation: hexBubble 2.2s ease-in-out 0.55s infinite;
+      }
+      .bubble-3 {
+        animation: hexBubble 1.7s ease-in-out 1.05s infinite;
+      }
+      .loading-title {
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: #ffe880;
+        text-shadow: 0 2px 10px rgba(255, 212, 71, 0.35), 0 2px 0 #070312;
+        margin-bottom: 4px;
+      }
+      .loading-subtitle {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #d8b4fe;
+        opacity: 0.92;
+        margin-bottom: 20px;
+      }
+      .loading-bar-track {
+        width: 100%;
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(9, 6, 18, 0.85);
+        border: 1.5px solid rgba(183, 148, 244, 0.35);
+        overflow: hidden;
+        padding: 2px;
+        margin-bottom: 10px;
+      }
+      .loading-bar-fill {
+        width: 8%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7c3aed 0%, #b794f4 45%, #7dffbe 100%);
+        background-size: 200% 100%;
+        animation: hexShimmer 1.8s linear infinite;
+        transition: width 0.22s ease-out;
+      }
+      #loading-screen.has-error .loading-bar-fill {
+        background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+        animation: none;
+      }
+      .loading-meta {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .loading-status {
+        color: #f6f0ff;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .loading-percent {
+        color: #7dffbe;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+      .loading-slow-hint {
+        margin-top: 12px;
+        font-size: 12px;
+        line-height: 1.45;
+        font-weight: 700;
+        color: #cbd5e1;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: opacity 0.35s ease, max-height 0.35s ease;
+      }
+      .loading-slow-hint.is-visible {
+        opacity: 0.86;
+        max-height: 64px;
+      }
+      .loading-retry-btn {
+        margin-top: 14px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        border: 2px solid #d8b4fe;
+        background: #7c3aed;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+      .loading-retry-btn:active {
+        transform: scale(0.97);
+      }
+
+      @keyframes hexSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes hexPulse {
+        0%,
+        100% {
+          transform: scale(0.92);
+          opacity: 0.7;
+        }
+        50% {
+          transform: scale(1.12);
+          opacity: 1;
+        }
+      }
+      @keyframes hexBubble {
+        0%,
+        100% {
+          transform: translateY(2px) scale(0.9);
+          opacity: 0.55;
+        }
+        50% {
+          transform: translateY(-8px) scale(1.12);
+          opacity: 1;
+        }
+      }
+      @keyframes hexShimmer {
+        0% {
+          background-position: 100% 0;
+        }
+        100% {
+          background-position: -100% 0;
+        }
+      }
     </style>
   </head>
   <body>
+    <div id="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="cauldron-emblem" aria-hidden="true">
+          <div class="rune-ring"></div>
+          <div class="cauldron-glow"></div>
+          <svg class="cauldron-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="bubble-1" cx="24" cy="18" r="4" fill="#7DFFBE" />
+            <circle class="bubble-2" cx="34" cy="13" r="5" fill="#B794F4" />
+            <circle class="bubble-3" cx="42" cy="19" r="3.5" fill="#FFD447" />
+            <ellipse cx="32" cy="26" rx="18" ry="5.5" fill="#2E1A47" stroke="#D8B4FE" stroke-width="2.5" />
+            <ellipse cx="32" cy="26" rx="14.5" ry="3.4" fill="#7DFFBE" />
+            <path
+              d="M15 27C13 38 18 50 32 50C46 50 51 38 49 27H15Z"
+              fill="#1F143B"
+              stroke="#B794F4"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path d="M21 48L18 55" stroke="#B794F4" stroke-width="3" stroke-linecap="round" />
+            <path d="M43 48L46 55" stroke="#B794F4" stroke-width="3" stroke-linecap="round" />
+            <circle cx="32" cy="38" r="4.5" fill="#FFD447" />
+          </svg>
+        </div>
+        <div class="loading-title">HEXDROP</div>
+        <div id="loading-subtitle" class="loading-subtitle">Cursed Cauldron Roguelite</div>
+        <div
+          id="loading-bar-track"
+          class="loading-bar-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="8"
+        >
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <div class="loading-meta">
+          <span id="loading-status" class="loading-status">Loading game engine...</span>
+          <span id="loading-percent" class="loading-percent">8%</span>
+        </div>
+        <p id="loading-slow-hint" class="loading-slow-hint">
+          Slow connection detected — still loading game assets, hang tight...
+        </p>
+        <button
+          id="loading-retry-btn"
+          class="loading-retry-btn"
+          type="button"
+          hidden
+          onclick="window.location.reload()"
+        >
+          Tap to Retry
+        </button>
+      </div>
+    </div>
+
     <div id="app"></div>
+
+    <script>
+      (function () {
+        var lang = 'en';
+        try {
+          if (window.localStorage && window.localStorage.getItem('hexdrop_lang') === 'th') {
+            lang = 'th';
+          }
+        } catch (e) {}
+
+        var statusEl = document.getElementById('loading-status');
+        var subtitleEl = document.getElementById('loading-subtitle');
+        var slowHintEl = document.getElementById('loading-slow-hint');
+        var fillEl = document.getElementById('loading-bar-fill');
+        var pctEl = document.getElementById('loading-percent');
+        var trackEl = document.getElementById('loading-bar-track');
+
+        if (lang === 'th') {
+          document.documentElement.lang = 'th';
+          if (subtitleEl) subtitleEl.textContent = 'หม้อต้มต้องสาป โร้กไลต์';
+          if (statusEl) statusEl.textContent = 'กำลังโหลดเอนจินเกม...';
+          if (slowHintEl) {
+            slowHintEl.textContent =
+              'เครือข่ายค่อนข้างช้า กำลังโหลดข้อมูลเกม กรุณารอสักครู่...';
+          }
+        }
+
+        // Detect direct file:// double-click (browsers block ES modules, .ts, and fetch on file://)
+        if (window.location.protocol === 'file:') {
+          var screenEl = document.getElementById('loading-screen');
+          if (screenEl) screenEl.classList.add('has-error');
+          if (pctEl) pctEl.textContent = '';
+          if (statusEl) {
+            statusEl.textContent =
+              lang === 'th'
+                ? 'ไม่สามารถเปิดผ่าน file:// โดยตรงได้'
+                : 'Local server required (cannot run via file://)';
+          }
+          if (slowHintEl) {
+            slowHintEl.textContent =
+              lang === 'th'
+                ? 'เบราว์เซอร์บล็อกโมดูลเกมเมื่อดับเบิลคลิกไฟล์ HTML โดยตรง กรุณารันคำสั่ง npm run dev หรือ npm run preview แล้วเปิดผ่าน http://localhost'
+                : 'Browsers block ES modules & game assets over file://. Run "npm run dev" or "npm run preview" in terminal and open http://localhost:5173.';
+            slowHintEl.classList.add('is-visible');
+          }
+          return;
+        }
+
+        // Gentle pre-bundle progress creep while PixiJS & main bundle download over slow networks
+        var pct = 8;
+        window.__hexdropBootPct = pct;
+        window.__hexdropBootTimer = window.setInterval(function () {
+          if (pct < 20) {
+            pct += 1;
+            window.__hexdropBootPct = pct;
+            if (fillEl) fillEl.style.width = pct + '%';
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (trackEl) trackEl.setAttribute('aria-valuenow', String(pct));
+          }
+        }, 450);
+
+        // Reassure player if network takes longer than 4.5s
+        window.setTimeout(function () {
+          var screen = document.getElementById('loading-screen');
+          if (screen && !screen.classList.contains('is-hidden') && slowHintEl) {
+            slowHintEl.classList.add('is-visible');
+          }
+        }, 4500);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
     <script
       data-goatcounter="https://udosat.goatcounter.com/count"
